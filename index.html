@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRPG Character Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .left-panel {
+            flex: 1;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .quick-actions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .quick-actions h2 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #757575, #9e9e9e);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .status-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-section h2 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-item h4 {
+            color: #4ecdc4;
+            margin-bottom: 8px;
+        }
+
+        .status-item p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .debug-panel {
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #ffa726;
+        }
+
+        .debug-panel h3 {
+            margin-bottom: 10px;
+            color: #ffa726;
+        }
+
+        .debug-info {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-ready { background: #4caf50; }
+        .status-loading { background: #ff9800; }
+        .status-error { background: #f44336; }
+
+        .help-section {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .help-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+
+        .help-section ol {
+            padding-left: 20px;
+        }
+
+        .help-section li {
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .feature-highlight {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4ecdc4;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .feature-highlight h4 {
+            color: #4ecdc4;
+            margin-bottom: 8px;
+        }
+
+        .feature-highlight p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎲 TRPG Character Manager</h1>
+            <p>Complete character management and initiative tracking for your TRPG games</p>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="features">
+                    <div class="feature-card">
+                        <h3>📊 Character Data Management</h3>
+                        <p>Track HP, MP, temporary HP, armor, elemental resistances (fire, ice, lightning), poison resistance, and bleed resistance. All data is stored per-character and synchronized across the room.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>🎯 Status Effects Tracking</h3>
+                        <p>Monitor various status effects including poison, chronic poison, flammable, burning, wet, frozen, paralyzed, bleeding, and wounded. Each status has unique visual indicators and automatic effects.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>⚡ Initiative Tracker</h3>
+                        <p>Dynamic initiative list with automatic sorting, turn management, and real-time updates. Highlight current turn, manage delays, and track the flow of combat.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>🔄 Automatic Effects</h3>
+                        <p>Automatic status effect resolution at end of turn including poison damage, burning effects, and status duration countdown. Smart temporary HP deduction and resistance calculations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="quick-actions">
+                    <h2>⚡ Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-large" onclick="openInitiativeTracker()">
+                            <span class="icon">⚔️</span>
+                            Open Initiative Tracker
+                        </button>
+                        <button class="btn btn-secondary" onclick="showInstructions()">
+                            <span class="icon">📖</span>
+                            How to Use
+                        </button>
+                        <button class="btn btn-danger" onclick="resetExtension()">
+                            <span class="icon">🔄</span>
+                            Reset Extension
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-section">
+                    <h2>✨ Features Overview</h2>
+                    <div class="status-grid">
+                        <div class="feature-highlight">
+                            <h4>🎭 角色管理</h4>
+                            <p>完整的角色属性追踪，包括HP、MP、护甲、各种抗性和异常状态</p>
+                        </div>
+                        <div class="feature-highlight">
+                            <h4>⚔️ 先攻追踪</h4>
+                            <p>自动排序、回合管理、状态显示和滞后功能</p>
+                        </div>
+                        <div class="feature-highlight">
+                            <h4>🔄 自动结算</h4>
+                            <p>回合结束时自动处理所有异常状态效果</p>
+                        </div>
+                        <div class="feature-highlight">
+                            <h4>🎯 智能显示</h4>
+                            <p>自动隐藏未使用的属性，界面简洁明了</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="help-section">
+            <h3>📖 使用指南</h3>
+            <ol>
+                <li><strong>添加扩展</strong> - 在Owlbear Rodeo中添加扩展URL并启用</li>
+                <li><strong>选择角色</strong> - 在地图上选择角色棋子</li>
+                <li><strong>右键菜单</strong> - 右键点击选择"Add to Initiative"</li>
+                <li><strong>录入数据</strong> - 在弹出的表单中填写角色信息</li>
+                <li><strong>管理战斗</strong> - 使用工具栏按钮打开先攻列表管理战斗</li>
+            </ol>
+        </div>
+
+        <div class="debug-panel" id="debug-panel" style="display: none;">
+            <h3>🔍 调试信息</h3>
+            <div id="debug-info"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Check if running in Owlbear
+        import { OBR } from '@owlbear-rodeo/sdk';
+
+        // 调试信息
+        let debugInfo = [];
+        function logDebug(message) {
+            debugInfo.push(message);
+            console.log(`[TRPG Debug] ${message}`);
+            updateDebugPanel();
+        }
+
+        function updateDebugPanel() {
+            const debugPanel = document.getElementById('debug-panel');
+            const debugInfoDiv = document.getElementById('debug-info');
+            
+            debugInfoDiv.innerHTML = debugInfo.map(info => 
+                `<div class="debug-info">${info}</div>`
+            ).join('');
+            
+            if (debugInfo.length > 0) {
+                debugPanel.style.display = 'block';
+            }
+        }
+
+        // 扩展设置
+        const EXTENSION_ID = "trpg-character-manager";
+        let isInitialized = false;
+
+        // 初始化扩展
+        async function initializeExtension() {
+            if (isInitialized) {
+                logDebug('扩展已初始化，跳过');
+                return;
+            }
+            
+            logDebug('开始初始化扩展...');
+            
+            try {
+                // 确保在场景打开后创建工具
+                const sceneReady = await checkSceneReady();
+                if (!sceneReady) {
+                    logDebug('等待场景准备...');
+                    await waitForScene();
+                }
+                
+                // 创建工具栏
+                await createToolBar();
+                
+                // 创建上下文菜单
+                await createContextMenu();
+                
+                isInitialized = true;
+                logDebug('扩展初始化完成！');
+                
+                // 显示成功消息
+                if (OBR.isAvailable) {
+                    OBR.notification.show('TRPG Character Manager 已准备就绪！', 'SUCCESS');
+                }
+                
+            } catch (error) {
+                logDebug(`初始化错误: ${error.message}`);
+                console.error('扩展初始化失败:', error);
+                
+                if (OBR.isAvailable) {
+                    OBR.notification.show('扩展初始化失败，请查看调试信息', 'ERROR');
+                }
+            }
+        }
+
+        // 检查场景是否准备就绪
+        async function checkSceneReady() {
+            try {
+                const scene = await OBR.scene.get();
+                return !!scene;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // 等待场景准备
+        async function waitForScene() {
+            return new Promise((resolve) => {
+                const checkInterval = setInterval(async () => {
+                    if (await checkSceneReady()) {
+                        clearInterval(checkInterval);
+                        resolve();
+                    }
+                }, 500);
+                
+                // 30秒后超时
+                setTimeout(() => {
+                    clearInterval(checkInterval);
+                    resolve();
+                }, 30000);
+            });
+        }
+
+        // 创建工具栏
+        async function createToolBar() {
+            logDebug('创建工具栏...');
+            
+            try {
+                await OBR.tool.create({
+                    id: `${EXTENSION_ID}/initiative-tool`,
+                    icons: [
+                        {
+                            icon: "/tool-icon.svg",
+                            label: "Initiative Tracker"
+                        }
+                    ],
+                    onClick: async () => {
+                        logDebug('工具栏按钮被点击');
+                        await OBR.popover.open({
+                            id: "trpg-initiative-popover",
+                            url: "/initiative.html",
+                            width: 900,
+                            height: 700
+                        });
+                    }
+                });
+                
+                logDebug('工具栏创建成功');
+            } catch (error) {
+                logDebug(`工具栏创建失败: ${error.message}`);
+                throw error;
+            }
+        }
+
+        // 创建上下文菜单
+        async function createContextMenu() {
+            logDebug('创建上下文菜单...');
+            
+            try {
+                await OBR.contextMenu.create({
+                    id: `${EXTENSION_ID}/add-to-initiative`,
+                    icons: [
+                        {
+                            icon: "/context-icon.svg",
+                            label: "Add to Initiative",
+                            filter: {
+                                every: [
+                                    { key: "layer", value: "CHARACTER" }
+                                ]
+                            }
+                        }
+                    ],
+                    onClick: async (context) => {
+                        logDebug(`上下文菜单被点击, 选中 ${context.items.length} 个物品`);
+                        
+                        if (context.items && context.items.length > 0) {
+                            const item = context.items[0];
+                            const itemId = item.id || 'unknown';
+                            
+                            await OBR.popover.open({
+                                id: "character-data-popover",
+                                url: `/character.html?id=${itemId}`,
+                                width: 400,
+                                height: 500,
+                                anchorElementId: itemId
+                            });
+                        } else {
+                            logDebug('没有选中的物品');
+                        }
+                    }
+                });
+                
+                logDebug('上下文菜单创建成功');
+            } catch (error) {
+                logDebug(`上下文菜单创建失败: ${error.message}`);
+                throw error;
+            }
+        }
+
+        // 检查扩展状态
+        window.checkExtensionStatus = function() {
+            logDebug('检查扩展状态...');
+            logDebug(`Owlbear环境: ${OBR.isAvailable ? '✅' : '❌'}`);
+            logDebug(`SDK准备就绪: ${OBR.isReady ? '✅' : '❌'}`);
+            logDebug(`扩展已初始化: ${isInitialized ? '✅' : '❌'}`);
+            logDebug(`场景状态: ${OBR.scene ? '✅' : '❌'}`);
+            
+            if (OBR.isAvailable) {
+                OBR.notification.show('扩展状态已检查，查看调试面板获取详情', 'INFO');
+            } else {
+                alert('当前不在Owlbear Rodeo环境中');
+            }
+        };
+
+        // 打开先攻追踪器
+        window.openInitiativeTracker = function() {
+            if (OBR.isAvailable) {
+                logDebug('打开先攻追踪器');
+                OBR.popover.open({
+                    id: "trpg-initiative-main",
+                    url: "/initiative.html",
+                    width: 900,
+                    height: 700
+                });
+            } else {
+                window.open('/initiative.html', '_blank');
+            }
+        };
+
+        // 显示使用说明
+        window.showInstructions = function() {
+            const helpText = `如何使用TRPG角色管理器：
+
+1. 在Owlbear Rodeo中打开房间
+2. 确保场景已加载
+3. 查看右上角工具栏中的"Initiative Tracker"按钮
+4. 选择地图上的角色棋子
+5. 右键点击并选择"Add to Initiative"
+6. 在弹出的表单中输入角色数据
+7. 使用先攻列表管理战斗
+
+常见问题：
+• 如果工具栏按钮不显示，请确保场景已打开
+• 如果右键菜单不显示，请确保选中了角色棋子
+• 所有功能都需要在Owlbear Rodeo环境中使用`;
+            
+            if (OBR.isAvailable) {
+                OBR.notification.show(helpText, 'INFO');
+            } else {
+                alert(helpText);
+            }
+        };
+
+        // 重置扩展
+        window.resetExtension = function() {
+            if (OBR.isAvailable) {
+                isInitialized = false;
+                debugInfo = [];
+                updateDebugPanel();
+                
+                // 尝试重新初始化
+                initializeExtension();
+                
+                OBR.notification.show('扩展已重置', 'INFO');
+            } else {
+                alert('当前不在Owlbear Rodeo环境中');
+            }
+        };
+
+        // 确保所有函数在全局作用域中可用
+        window.openInitiativeTracker = openInitiativeTracker;
+        window.showInstructions = showInstructions;
+        window.openCharacterManager = openCharacterManager;
+        window.openMainView = openMainView;
+
+        // 检查是否在Owlbear中
+        if (typeof OBR !== 'undefined' && OBR.isAvailable) {
+            logDebug('检测到在Owlbear Rodeo环境中');
+            
+            OBR.onReady(() => {
+                logDebug('OBR SDK 准备就绪');
+                initializeExtension();
+            });
+        } else {
+            logDebug('不在Owlbear Rodeo环境中，显示调试信息');
+            // 在非Owlbear环境中显示提示
+            const debugPanel = document.getElementById('debug-panel');
+            if (debugPanel) {
+                debugPanel.style.display = 'block';
+                const debugInfo = document.getElementById('debug-info');
+                if (debugInfo) {
+                    debugInfo.innerHTML = `
+                        <div class="debug-info">⚠️ 当前不在Owlbear Rodeo环境中</div>
+                        <div class="debug-info">请在Owlbear Rodeo中打开此页面以使用扩展功能</div>
+                        <div class="debug-info">扩展功能包括：</div>
+                        <div class="debug-info">- 先攻追踪工具栏按钮</div>
+                        <div class="debug-info">- 右键角色菜单"Add to Initiative"</div>
+                        <div class="debug-info">- 角色数据管理界面</div>
+                        <div class="debug-info">- 异常状态自动结算</div>
+                    `;
+                }
+            }
+        }
+
+        // 监听场景变化
+        if (OBR.isAvailable) {
+            OBR.scene.onReadyChange((isReady) => {
+                logDebug(`场景准备状态变化: ${isReady}`);
+                if (isReady && !isInitialized) {
+                    initializeExtension();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

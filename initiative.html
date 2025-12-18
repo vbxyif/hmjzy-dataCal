@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initiative Tracker - TRPG Character Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .initiative-list {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .character-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .character-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .character-card.current-turn {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .character-card.delayed {
+            border-color: #ffa726;
+            background: rgba(255, 167, 38, 0.2);
+        }
+
+        .character-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .character-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .initiative-value {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 3px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .status-effects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-poison { background: #9c27b0; color: white; }
+        .status-chronic-poison { background: #673ab7; color: white; }
+        .status-flammable { background: #ff9800; color: white; }
+        .status-burning { background: #f44336; color: white; }
+        .status-wet { background: #2196f3; color: white; }
+        .status-frozen { background: #03a9f4; color: white; }
+        .status-paralyzed { background: #ffeb3b; color: black; }
+        .status-bleeding { background: #e91e63; color: white; }
+        .status-wounded { background: #795548; color: white; }
+
+        .turn-indicator {
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 30px;
+            background: #4ecdc4;
+            border-radius: 3px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 5px 10px;
+            color: white;
+            width: 80px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+
+        .character-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .character-actions button {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+
+        .round-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .round-info h3 {
+            color: #4ecdc4;
+            margin-bottom: 5px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .quick-stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .quick-stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ Initiative Tracker</h1>
+            <div class="controls">
+                <div class="input-group">
+                    <label>Round:</label>
+                    <span id="round-counter">1</span>
+                </div>
+                <button class="btn" id="next-turn-btn">Next Turn</button>
+                <button class="btn" id="reset-initiative-btn">Reset</button>
+            </div>
+        </div>
+
+        <div class="initiative-list" id="initiative-list">
+            <div class="empty-state">
+                <h3>No characters in initiative</h3>
+                <p>Select tokens on the map and use "Add to Initiative" from the context menu</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { OBR } from '@owlbear-rodeo/sdk';
+
+        class InitiativeTracker {
+            constructor() {
+                this.characters = [];
+                this.currentTurnIndex = 0;
+                this.currentRound = 1;
+                this.isInitialized = false;
+                
+                this.init();
+            }
+
+            async init() {
+                if (OBR.isAvailable) {
+                    await OBR.onReady();
+                    await this.loadData();
+                    this.setupEventListeners();
+                    this.render();
+                    this.setupQuickStats();
+                }
+            }
+
+            async loadData() {
+                if (!OBR.isAvailable) return;
+                
+                const metadata = await OBR.room.getMetadata();
+                this.characters = metadata.characters || [];
+                this.currentTurnIndex = metadata.currentTurnIndex || 0;
+                this.currentRound = metadata.currentRound || 1;
+            }
+
+            async saveData() {
+                if (!OBR.isAvailable) return;
+                
+                await OBR.room.setMetadata({
+                    characters: this.characters,
+                    currentTurnIndex: this.currentTurnIndex,
+                    currentRound: this.currentRound
+                });
+            }
+
+            setupEventListeners() {
+                document.getElementById('next-turn-btn').addEventListener('click', () => this.nextTurn());
+                document.getElementById('reset-initiative-btn').addEventListener('click', () => this.resetInitiative());
+
+                // 监听角色数据变化
+                if (OBR.isAvailable) {
+                    OBR.room.onMetadataChange((metadata) => {
+                        if (metadata.characters) {
+                            this.characters = metadata.characters;
+                            this.render();
+                            this.updateQuickStats();
+                        }
+                    });
+                }
+            }
+
+            setupQuickStats() {
+                const statsContainer = document.createElement('div');
+                statsContainer.className = 'quick-stats';
+                statsContainer.innerHTML = `
+                    <div class="quick-stat">
+                        <div class="quick-stat-label">Total Characters</div>
+                        <div class="quick-stat-value" id="total-characters">0</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-label">Current Round</div>
+                        <div class="quick-stat-value" id="current-round">1</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-label">Active Effects</div>
+                        <div class="quick-stat-value" id="active-effects">0</div>
+                    </div>
+                `;
+                
+                document.querySelector('.container').insertBefore(statsContainer, document.getElementById('initiative-list'));
+                this.updateQuickStats();
+            }
+
+            updateQuickStats() {
+                const totalCharacters = this.characters.length;
+                const activeEffects = this.characters.reduce((count, char) => {
+                    return count + Object.values(char.statusEffects).filter(value => value > 0).length;
+                }, 0);
+
+                document.getElementById('total-characters').textContent = totalCharacters;
+                document.getElementById('current-round').textContent = this.currentRound;
+                document.getElementById('active-effects').textContent = activeEffects;
+            }
+
+            async nextTurn() {
+                if (this.characters.length === 0) return;
+
+                // 结算当前角色的状态效果
+                await this.resolveStatusEffects(this.characters[this.currentTurnIndex]);
+
+                // 移动到下一个角色
+                this.currentTurnIndex = (this.currentTurnIndex + 1) % this.characters.length;
+                
+                // 如果回到第一个角色，增加轮数
+                if (this.currentTurnIndex === 0) {
+                    this.currentRound++;
+                }
+
+                await this.saveData();
+                this.render();
+                this.updateQuickStats();
+                
+                // 通知用户
+                if (OBR.isAvailable) {
+                    const currentCharacter = this.characters[this.currentTurnIndex];
+                    OBR.notification.show(`${currentCharacter.name}'s turn (Round ${this.currentRound})`, 'INFO');
+                }
+            }
+
+            async resolveStatusEffects(character) {
+                let damageTaken = 0;
+                let statusMessages = [];
+
+                // 中毒状态
+                if (character.statusEffects.poison > 0) {
+                    const poisonDamage = character.statusEffects.poison;
+                    damageTaken += this.applyDamage(character, poisonDamage);
+                    statusMessages.push(`Poison: ${poisonDamage} damage`);
+                    
+                    if (character.statusEffects.poison >= 4) {
+                        character.statusEffects.poison = Math.floor(character.statusEffects.poison / 2);
+                    } else {
+                        character.statusEffects.poison = 0;
+                    }
+                }
+
+                // 慢性中毒
+                if (character.statusEffects.chronicPoison > 0 && character.statusEffects.chronicPoisonDuration > 0) {
+                    const chronicDamage = character.statusEffects.chronicPoison;
+                    damageTaken += this.applyDamage(character, chronicDamage);
+                    statusMessages.push(`Chronic Poison: ${chronicDamage} damage`);
+                    
+                    character.statusEffects.chronicPoisonDuration--;
+                    if (character.statusEffects.chronicPoisonDuration <= 0) {
+                        character.statusEffects.poison = character.statusEffects.chronicPoison;
+                        character.statusEffects.chronicPoison = 0;
+                    }
+                }
+
+                // 燃烧状态
+                if (character.statusEffects.burning > 0) {
+                    const burningDamage = this.calculateBurningDamage(character.statusEffects.burning);
+                    const finalDamage = Math.max(0, burningDamage - (character.resistances.fire || 0));
+                    damageTaken += this.applyDamage(character, finalDamage);
+                    statusMessages.push(`Burning: ${finalDamage} damage`);
+                    
+                    if (character.statusEffects.burning < 6) {
+                        character.statusEffects.burning++;
+                    }
+                }
+
+                // 其他状态的倒计时
+                if (character.statusEffects.paralyzed > 0) {
+                    character.statusEffects.paralyzed--;
+                    statusMessages.push(`Paralyzed: ${character.statusEffects.paralyzed} turns remaining`);
+                }
+
+                if (character.statusEffects.wet > 0) {
+                    character.statusEffects.wet--;
+                    statusMessages.push(`Wet: ${character.statusEffects.wet} turns remaining`);
+                }
+
+                if (character.statusEffects.flammable > 0) {
+                    character.statusEffects.flammable--;
+                    statusMessages.push(`Flammable: ${character.statusEffects.flammable} turns remaining`);
+                }
+
+                // 显示通知
+                if (statusMessages.length > 0 && OBR.isAvailable) {
+                    const totalDamageMsg = damageTaken > 0 ? ` (Total damage: ${damageTaken})` : '';
+                    OBR.notification.show(`${character.name} - ${statusMessages.join(', ')}${totalDamageMsg}`, 'INFO');
+                }
+            }
+
+            applyDamage(character, damage) {
+                // 优先扣除临时HP
+                if (character.tempHP > 0) {
+                    const tempDamage = Math.min(character.tempHP, damage);
+                    character.tempHP -= tempDamage;
+                    damage -= tempDamage;
+                }
+
+                // 扣除HP
+                if (damage > 0) {
+                    character.hp = Math.max(0, character.hp - damage);
+                }
+
+                return damage;
+            }
+
+            calculateBurningDamage(intensity) {
+                const damageTable = [0, 1, 2, 4, 8, 16]; // 简化的伤害表
+                return damageTable[intensity] || 0;
+            }
+
+            resetInitiative() {
+                this.currentTurnIndex = 0;
+                this.currentRound = 1;
+                this.characters.forEach(char => {
+                    // 重置所有临时状态效果
+                    Object.keys(char.statusEffects).forEach(key => {
+                        char.statusEffects[key] = 0;
+                    });
+                    char.tempHP = 0;
+                    char.isDelayed = false;
+                });
+                this.saveData();
+                this.render();
+                this.updateQuickStats();
+            }
+
+            render() {
+                const listContainer = document.getElementById('initiative-list');
+                const roundCounter = document.getElementById('round-counter');
+                
+                roundCounter.textContent = this.currentRound;
+
+                if (this.characters.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No characters in initiative</h3>
+                            <p>Select tokens on the map and use "Add to Initiative" from the context menu</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // 按先攻值排序（从高到低）
+                const sortedCharacters = [...this.characters].sort((a, b) => b.initiative - a.initiative);
+
+                listContainer.innerHTML = sortedCharacters.map((char, index) => {
+                    const isCurrentTurn = index === this.currentTurnIndex;
+                    const isDelayed = char.isDelayed;
+                    
+                    return `
+                        <div class="character-card ${isCurrentTurn ? 'current-turn' : ''} ${isDelayed ? 'delayed' : ''}" 
+                             data-character-id="${char.id}">
+                            ${isCurrentTurn ? '<div class="turn-indicator"></div>' : ''}
+                            <div class="character-header">
+                                <div class="character-name">${char.name}</div>
+                                <div class="input-group">
+                                    <input type="number" value="${char.initiative}" 
+                                           onchange="initiativeTracker.updateInitiative('${char.id}', this.value)">
+                                </div>
+                            </div>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-label">HP</div>
+                                    <div class="stat-value">${char.hp}/${char.maxHP}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Temp HP</div>
+                                    <div class="stat-value">${char.tempHP}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">MP</div>
+                                    <div class="stat-value">${char.mp}/${char.maxMP}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Armor</div>
+                                    <div class="stat-value">${char.armor}</div>
+                                </div>
+                                ${char.resistances.fire ? `
+                                <div class="stat-item">
+                                    <div class="stat-label">Fire Res</div>
+                                    <div class="stat-value">${char.resistances.fire}</div>
+                                </div>
+                                ` : ''}
+                                ${char.resistances.ice ? `
+                                <div class="stat-item">
+                                    <div class="stat-label">Ice Res</div>
+                                    <div class="stat-value">${char.resistances.ice}</div>
+                                </div>
+                                ` : ''}
+                                ${char.resistances.lightning ? `
+                                <div class="stat-item">
+                                    <div class="stat-label">Lightning Res</div>
+                                    <div class="stat-value">${char.resistances.lightning}</div>
+                                </div>
+                                ` : ''}
+                                ${char.resistances.poison ? `
+                                <div class="stat-item">
+                                    <div class="stat-label">Poison Res</div>
+                                    <div class="stat-value">${char.resistances.poison}</div>
+                                </div>
+                                ` : ''}
+                                ${char.resistances.bleed ? `
+                                <div class="stat-item">
+                                    <div class="stat-label">Bleed Res</div>
+                                    <div class="stat-value">${char.resistances.bleed}</div>
+                                </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="status-effects">
+                                ${this.renderStatusEffects(char.statusEffects)}
+                            </div>
+                            
+                            <div class="character-actions">
+                                <button class="btn" onclick="initiativeTracker.delayTurn('${char.id}')" 
+                                        style="font-size: 0.8rem; padding: 5px 10px;">
+                                    ${char.isDelayed ? 'Undelay' : 'Delay'}
+                                </button>
+                                <button class="btn" onclick="initiativeTracker.removeCharacter('${char.id}')" 
+                                        style="font-size: 0.8rem; padding: 5px 10px; background: #f44336;">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderStatusEffects(statusEffects) {
+                const effects = [];
+                
+                if (statusEffects.poison > 0) {
+                    effects.push(`<span class="status-badge status-poison">Poison ${statusEffects.poison}</span>`);
+                }
+                if (statusEffects.chronicPoison > 0) {
+                    effects.push(`<span class="status-badge status-chronic-poison">Chronic ${statusEffects.chronicPoison}</span>`);
+                }
+                if (statusEffects.flammable > 0) {
+                    effects.push(`<span class="status-badge status-flammable">Flammable ${statusEffects.flammable}</span>`);
+                }
+                if (statusEffects.burning > 0) {
+                    effects.push(`<span class="status-badge status-burning">Burning ${statusEffects.burning}</span>`);
+                }
+                if (statusEffects.wet > 0) {
+                    effects.push(`<span class="status-badge status-wet">Wet ${statusEffects.wet}</span>`);
+                }
+                if (statusEffects.frozen > 0) {
+                    effects.push(`<span class="status-badge status-frozen">Frozen</span>`);
+                }
+                if (statusEffects.paralyzed > 0) {
+                    effects.push(`<span class="status-badge status-paralyzed">Paralyzed ${statusEffects.paralyzed}</span>`);
+                }
+                if (statusEffects.bleeding > 0) {
+                    effects.push(`<span class="status-badge status-bleeding">Bleeding</span>`);
+                }
+                if (statusEffects.wounded > 0) {
+                    effects.push(`<span class="status-badge status-wounded">Wounded</span>`);
+                }
+                
+                return effects.join('');
+            }
+
+            updateInitiative(characterId, newValue) {
+                const character = this.characters.find(c => c.id === characterId);
+                if (character) {
+                    character.initiative = parseInt(newValue) || 0;
+                    this.saveData();
+                    this.render();
+                    this.updateQuickStats();
+                }
+            }
+
+            delayTurn(characterId) {
+                const character = this.characters.find(c => c.id === characterId);
+                if (character) {
+                    character.isDelayed = !character.isDelayed;
+                    this.saveData();
+                    this.render();
+                    this.updateQuickStats();
+                }
+            }
+
+            removeCharacter(characterId) {
+                this.characters = this.characters.filter(c => c.id !== characterId);
+                
+                if (this.currentTurnIndex >= this.characters.length) {
+                    this.currentTurnIndex = 0;
+                }
+                
+                this.saveData();
+                this.render();
+                this.updateQuickStats();
+            }
+        }
+
+        // 初始化先攻追踪器
+        const initiativeTracker = new InitiativeTracker();
+
+        // 监听页面可见性变化
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && OBR.isAvailable) {
+                initiativeTracker.loadData();
+                initiativeTracker.render();
+                initiativeTracker.updateQuickStats();
+            }
+        });
+    </script>
+</body>
+</html>

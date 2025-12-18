@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Data - TRPG Character Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid rgba(78, 205, 196, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+        }
+
+        .form-group input, .form-group select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+        }
+
+        .status-effects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+        }
+
+        .status-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .status-item.active {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .status-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            color: #e0e0e0;
+        }
+
+        .status-item input {
+            width: 100%;
+            text-align: center;
+        }
+
+        .resistance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .resistance-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .resistance-item label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            color: #e0e0e0;
+        }
+
+        .resistance-item input {
+            width: 100%;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #757575, #9e9e9e);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+
+        .character-info {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .character-info h2 {
+            color: #4ecdc4;
+            margin-bottom: 5px;
+        }
+
+        .character-info p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .section-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 20px 0;
+        }
+
+        .status-help {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-tab {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .form-tab.active {
+            color: #4ecdc4;
+            border-bottom-color: #4ecdc4;
+        }
+
+        .form-tab-content {
+            display: none;
+        }
+
+        .form-tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Character Data</h1>
+        </div>
+
+        <div class="form-container">
+            <form id="character-form">
+                <div class="form-section">
+                    <h3>🎭 Basic Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Character Name</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="initiative">Initiative</label>
+                            <input type="number" id="initiative" name="initiative" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>❤️ Health & Resources</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="hp">Current HP</label>
+                            <input type="number" id="hp" name="hp" value="10" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="maxHP">Max HP</label>
+                            <input type="number" id="maxHP" name="maxHP" value="10" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="tempHP">Temporary HP</label>
+                            <input type="number" id="tempHP" name="tempHP" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="mp">Current MP</label>
+                            <input type="number" id="mp" name="mp" value="5" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="maxMP">Max MP</label>
+                            <input type="number" id="maxMP" name="maxMP" value="5" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="armor">Armor</label>
+                            <input type="number" id="armor" name="armor" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🛡️ Resistances</h3>
+                    <div class="resistance-grid">
+                        <div class="resistance-item">
+                            <label for="fire-resistance">Fire</label>
+                            <input type="number" id="fire-resistance" name="fire-resistance" value="0" min="0">
+                        </div>
+                        <div class="resistance-item">
+                            <label for="ice-resistance">Ice</label>
+                            <input type="number" id="ice-resistance" name="ice-resistance" value="0" min="0">
+                        </div>
+                        <div class="resistance-item">
+                            <label for="lightning-resistance">Lightning</label>
+                            <input type="number" id="lightning-resistance" name="lightning-resistance" value="0" min="0">
+                        </div>
+                        <div class="resistance-item">
+                            <label for="poison-resistance">Poison</label>
+                            <input type="number" id="poison-resistance" name="poison-resistance" value="0" min="0">
+                        </div>
+                        <div class="resistance-item">
+                            <label for="bleed-resistance">Bleed</label>
+                            <input type="number" id="bleed-resistance" name="bleed-resistance" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>☠️ Status Effects</h3>
+                    <div class="status-effects-grid">
+                        <div class="status-item" data-status="poison">
+                            <label for="poison">Poison</label>
+                            <input type="number" id="poison" name="poison" value="0" min="0">
+                            <div class="status-help">回合结束时造成伤害</div>
+                        </div>
+                        <div class="status-item" data-status="chronic-poison">
+                            <label for="chronic-poison">Chronic Poison</label>
+                            <input type="number" id="chronic-poison" name="chronic-poison" value="0" min="0">
+                            <div class="status-help">持续伤害，带持续时间</div>
+                        </div>
+                        <div class="status-item" data-status="chronic-poison-duration">
+                            <label for="chronic-poison-duration">Duration</label>
+                            <input type="number" id="chronic-poison-duration" name="chronic-poison-duration" value="0" min="0">
+                            <div class="status-help">慢性毒持续时间</div>
+                        </div>
+                        <div class="status-item" data-status="flammable">
+                            <label for="flammable">Flammable</label>
+                            <input type="number" id="flammable" name="flammable" value="0" min="0">
+                            <div class="status-help">易燃值，每回合减少</div>
+                        </div>
+                        <div class="status-item" data-status="burning">
+                            <label for="burning">Burning</label>
+                            <input type="number" id="burning" name="burning" value="0" min="0" max="6">
+                            <div class="status-help">燃烧强度1-6</div>
+                        </div>
+                        <div class="status-item" data-status="wet">
+                            <label for="wet">Wet</label>
+                            <input type="number" id="wet" name="wet" value="0" min="0">
+                            <div class="status-help">潮湿值，每回合减少</div>
+                        </div>
+                        <div class="status-item" data-status="frozen">
+                            <label for="frozen">Frozen</label>
+                            <input type="number" id="frozen" name="frozen" value="0" min="0">
+                            <div class="status-help">冻结状态</div>
+                        </div>
+                        <div class="status-item" data-status="paralyzed">
+                            <label for="paralyzed">Paralyzed</label>
+                            <input type="number" id="paralyzed" name="paralyzed" value="0" min="0">
+                            <div class="status-help">麻痹值，每回合减少</div>
+                        </div>
+                        <div class="status-item" data-status="bleeding">
+                            <label for="bleeding">Bleeding</label>
+                            <input type="number" id="bleeding" name="bleeding" value="0" min="0">
+                            <div class="status-help">流血状态</div>
+                        </div>
+                        <div class="status-item" data-status="wounded">
+                            <label for="wounded">Wounded</label>
+                            <input type="number" id="wounded" name="wounded" value="0" min="0">
+                            <div class="status-help">负伤状态</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeForm()">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="clearForm()">Clear</button>
+                    <button type="submit" class="btn">Save Character</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { OBR } from '@owlbear-rodeo/sdk';
+
+        class CharacterForm {
+            constructor() {
+                this.characterId = null;
+                this.characterData = null;
+                this.init();
+            }
+
+            async init() {
+                // 获取URL参数中的角色ID
+                const urlParams = new URLSearchParams(window.location.search);
+                this.characterId = urlParams.get('id') || this.generateId();
+                
+                if (OBR.isAvailable) {
+                    await OBR.onReady();
+                    await this.loadCharacterData();
+                }
+                
+                this.setupEventListeners();
+                this.populateForm();
+                this.updateStatusVisuals();
+            }
+
+            async loadCharacterData() {
+                if (!OBR.isAvailable) return;
+                
+                const metadata = await OBR.room.getMetadata();
+                const characters = metadata.characters || [];
+                this.characterData = characters.find(c => c.id === this.characterId);
+            }
+
+            setupEventListeners() {
+                document.getElementById('character-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveCharacter();
+                });
+
+                // 监听状态效果输入变化
+                document.querySelectorAll('.status-item input').forEach(input => {
+                    input.addEventListener('input', () => {
+                        this.updateStatusVisuals();
+                    });
+                });
+
+                // 监听角色名称变化
+                document.getElementById('name').addEventListener('input', (e) => {
+                    this.updateCharacterInfo(e.target.value, this.characterId);
+                });
+            }
+
+            populateForm() {
+                if (!this.characterData) {
+                    // 新角色，使用默认值
+                    this.setDefaultValues();
+                    return;
+                }
+
+                // 填充表单
+                document.getElementById('name').value = this.characterData.name || '';
+                document.getElementById('initiative').value = this.characterData.initiative || 0;
+                document.getElementById('hp').value = this.characterData.hp || 10;
+                document.getElementById('maxHP').value = this.characterData.maxHP || 10;
+                document.getElementById('tempHP').value = this.characterData.tempHP || 0;
+                document.getElementById('mp').value = this.characterData.mp || 5;
+                document.getElementById('maxMP').value = this.characterData.maxMP || 5;
+                document.getElementById('armor').value = this.characterData.armor || 0;
+
+                // 抗性
+                document.getElementById('fire-resistance').value = this.characterData.resistances?.fire || 0;
+                document.getElementById('ice-resistance').value = this.characterData.resistances?.ice || 0;
+                document.getElementById('lightning-resistance').value = this.characterData.resistances?.lightning || 0;
+                document.getElementById('poison-resistance').value = this.characterData.resistances?.poison || 0;
+                document.getElementById('bleed-resistance').value = this.characterData.resistances?.bleed || 0;
+
+                // 状态效果
+                const statusEffects = this.characterData.statusEffects || {};
+                document.getElementById('poison').value = statusEffects.poison || 0;
+                document.getElementById('chronic-poison').value = statusEffects.chronicPoison || 0;
+                document.getElementById('chronic-poison-duration').value = statusEffects.chronicPoisonDuration || 0;
+                document.getElementById('flammable').value = statusEffects.flammable || 0;
+                document.getElementById('burning').value = statusEffects.burning || 0;
+                document.getElementById('wet').value = statusEffects.wet || 0;
+                document.getElementById('frozen').value = statusEffects.frozen || 0;
+                document.getElementById('paralyzed').value = statusEffects.paralyzed || 0;
+                document.getElementById('bleeding').value = statusEffects.bleeding || 0;
+                document.getElementById('wounded').value = statusEffects.wounded || 0;
+
+                this.updateCharacterInfo(this.characterData.name, this.characterData.id);
+            }
+
+            setDefaultValues() {
+                // 设置默认值
+                document.getElementById('character-name').textContent = 'New Character';
+                document.getElementById('character-id').textContent = `ID: ${this.characterId}`;
+                
+                // 设置合理的默认值
+                document.getElementById('hp').value = 10;
+                document.getElementById('maxHP').value = 10;
+                document.getElementById('mp').value = 5;
+                document.getElementById('maxMP').value = 5;
+            }
+
+            updateCharacterInfo(name, id) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'character-info';
+                infoDiv.innerHTML = `
+                    <h2 id="character-name">${name || 'New Character'}</h2>
+                    <p id="character-id">ID: ${id}</p>
+                `;
+                
+                const form = document.getElementById('character-form');
+                form.insertBefore(infoDiv, form.firstChild);
+            }
+
+            updateStatusVisuals() {
+                document.querySelectorAll('.status-item').forEach(item => {
+                    const input = item.querySelector('input');
+                    if (parseInt(input.value) > 0) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+
+            async saveCharacter() {
+                const formData = new FormData(document.getElementById('character-form'));
+                
+                const characterData = {
+                    id: this.characterId,
+                    name: formData.get('name') || 'Unnamed Character',
+                    initiative: parseInt(formData.get('initiative')) || 0,
+                    hp: parseInt(formData.get('hp')) || 10,
+                    maxHP: parseInt(formData.get('maxHP')) || 10,
+                    tempHP: parseInt(formData.get('tempHP')) || 0,
+                    mp: parseInt(formData.get('mp')) || 5,
+                    maxMP: parseInt(formData.get('maxMP')) || 5,
+                    armor: parseInt(formData.get('armor')) || 0,
+                    resistances: {
+                        fire: parseInt(formData.get('fire-resistance')) || 0,
+                        ice: parseInt(formData.get('ice-resistance')) || 0,
+                        lightning: parseInt(formData.get('lightning-resistance')) || 0,
+                        poison: parseInt(formData.get('poison-resistance')) || 0,
+                        bleed: parseInt(formData.get('bleed-resistance')) || 0
+                    },
+                    statusEffects: {
+                        poison: parseInt(formData.get('poison')) || 0,
+                        chronicPoison: parseInt(formData.get('chronic-poison')) || 0,
+                        chronicPoisonDuration: parseInt(formData.get('chronic-poison-duration')) || 0,
+                        flammable: parseInt(formData.get('flammable')) || 0,
+                        burning: parseInt(formData.get('burning')) || 0,
+                        wet: parseInt(formData.get('wet')) || 0,
+                        frozen: parseInt(formData.get('frozen')) || 0,
+                        paralyzed: parseInt(formData.get('paralyzed')) || 0,
+                        bleeding: parseInt(formData.get('bleeding')) || 0,
+                        wounded: parseInt(formData.get('wounded')) || 0
+                    },
+                    isDelayed: false
+                };
+
+                if (OBR.isAvailable) {
+                    const metadata = await OBR.room.getMetadata();
+                    const characters = metadata.characters || [];
+                    
+                    // 更新或添加角色
+                    const existingIndex = characters.findIndex(c => c.id === this.characterId);
+                    if (existingIndex >= 0) {
+                        characters[existingIndex] = characterData;
+                    } else {
+                        characters.push(characterData);
+                    }
+                    
+                    await OBR.room.setMetadata({ characters });
+                    
+                    // 关闭弹窗
+                    OBR.popover.close();
+                    
+                    // 显示成功消息
+                    OBR.notification.show(`Character "${characterData.name}" saved successfully!`, 'SUCCESS');
+                } else {
+                    // 非Owlbear环境
+                    console.log('Character saved:', characterData);
+                    alert('Character data saved (console only in non-Owlbear environment)');
+                    window.close();
+                }
+            }
+
+            clearForm() {
+                document.getElementById('character-form').reset();
+                this.updateStatusVisuals();
+            }
+
+            generateId() {
+                return 'char_' + Math.random().toString(36).substr(2, 9);
+            }
+        }
+
+        // 全局函数
+        window.closeForm = function() {
+            if (OBR.isAvailable) {
+                OBR.popover.close();
+            } else {
+                window.close();
+            }
+        };
+
+        window.clearForm = function() {
+            if (window.characterForm) {
+                window.characterForm.clearForm();
+            }
+        };
+
+        // 初始化角色表单
+        window.characterForm = new CharacterForm();
+    </script>
+</body>
+</html>
